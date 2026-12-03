@@ -21,6 +21,7 @@
 + (LKRTCRtpTransceiverDirection)parseDirection:(NSString *_Nonnull)direction;
 + (LKRTCRtpTransceiverInit *_Nonnull)parseTransceiverOptions:(NSDictionary *_Nonnull)parameters;
 + (NSDictionary *_Nonnull)parametersToJSON:(LKRTCRtpParameters *_Nonnull)parameters;
++ (LKRTCRtpFecProtection *_Nullable)fecProtectionFromJSON:(NSDictionary *_Nonnull)json;
 + (NSMutableArray *_Nonnull)constructTransceiversInfoArrayWithPeerConnection:
     (LKRTCPeerConnection *_Nonnull)peerConnection;
 + (NSDictionary *_Nonnull)streamToJSONWithPeerConnectionId:(NSNumber *_Nonnull)id
