@@ -150,7 +150,71 @@
         paramsDictionary[@"degradationPreference"] = params.degradationPreference;
     }
 
+    if (params.fecProtection) {
+        paramsDictionary[@"fecProtection"] = [self fecProtectionToJSON:params.fecProtection];
+    }
+
     return paramsDictionary;
+}
+
++ (NSDictionary *)fecProtectionToJSON:(LKRTCRtpFecProtection *)fecProtection {
+    NSString *mode;
+    switch (fecProtection.mode) {
+        case LKRTCRtpFecProtectionModeAdaptive:
+            mode = @"adaptive";
+            break;
+        case LKRTCRtpFecProtectionModeFixed:
+            mode = @"fixed";
+            break;
+        case LKRTCRtpFecProtectionModeMinimum:
+            mode = @"minimum";
+            break;
+        case LKRTCRtpFecProtectionModeDisabled:
+            mode = @"disabled";
+            break;
+    }
+
+    NSMutableDictionary *json = [NSMutableDictionary new];
+    json[@"mode"] = mode;
+    json[@"protectionFactor"] = @(fecProtection.protectionFactor);
+    if (fecProtection.keyFrameProtectionFactor) {
+        json[@"keyFrameProtectionFactor"] = fecProtection.keyFrameProtectionFactor;
+    }
+    if (fecProtection.maxFecFrames) {
+        json[@"maxFecFrames"] = fecProtection.maxFecFrames;
+    }
+    return json;
+}
+
++ (LKRTCRtpFecProtection *)fecProtectionFromJSON:(NSDictionary *)json {
+    LKRTCRtpFecProtection *fecProtection = [[LKRTCRtpFecProtection alloc] init];
+
+    NSString *mode = json[@"mode"];
+    if ([mode isEqualToString:@"adaptive"]) {
+        fecProtection.mode = LKRTCRtpFecProtectionModeAdaptive;
+    } else if ([mode isEqualToString:@"fixed"]) {
+        fecProtection.mode = LKRTCRtpFecProtectionModeFixed;
+    } else if ([mode isEqualToString:@"minimum"]) {
+        fecProtection.mode = LKRTCRtpFecProtectionModeMinimum;
+    } else if ([mode isEqualToString:@"disabled"]) {
+        fecProtection.mode = LKRTCRtpFecProtectionModeDisabled;
+    } else {
+        return nil;
+    }
+
+    NSNumber *protectionFactor = json[@"protectionFactor"];
+    if ([protectionFactor isKindOfClass:[NSNumber class]]) {
+        fecProtection.protectionFactor = protectionFactor.doubleValue;
+    }
+    NSNumber *keyFrameProtectionFactor = json[@"keyFrameProtectionFactor"];
+    if ([keyFrameProtectionFactor isKindOfClass:[NSNumber class]]) {
+        fecProtection.keyFrameProtectionFactor = keyFrameProtectionFactor;
+    }
+    NSNumber *maxFecFrames = json[@"maxFecFrames"];
+    if ([maxFecFrames isKindOfClass:[NSNumber class]]) {
+        fecProtection.maxFecFrames = maxFecFrames;
+    }
+    return fecProtection;
 }
 
 + (NSDictionary *)trackToJSONWithPeerConnectionId:(NSNumber *)id track:(LKRTCMediaStreamTrack *)track {

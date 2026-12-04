@@ -11,6 +11,7 @@ import com.facebook.react.bridge.WritableMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -187,7 +188,23 @@ public class SerializeUtils {
         if (params.degradationPreference != null) {
             result.putString("degradationPreference", params.degradationPreference.toString());
         }
+        if (params.fecProtection != null) {
+            result.putMap("fecProtection", serializeFecProtection(params.fecProtection));
+        }
 
+        return result;
+    }
+
+    private static WritableMap serializeFecProtection(RtpParameters.FecProtection fecProtection) {
+        WritableMap result = Arguments.createMap();
+        result.putString("mode", fecProtection.mode.name().toLowerCase(Locale.ROOT));
+        result.putDouble("protectionFactor", fecProtection.protectionFactor);
+        if (fecProtection.keyFrameProtectionFactor != null) {
+            result.putDouble("keyFrameProtectionFactor", fecProtection.keyFrameProtectionFactor);
+        }
+        if (fecProtection.maxFecFrames != null) {
+            result.putInt("maxFecFrames", fecProtection.maxFecFrames);
+        }
         return result;
     }
 
@@ -260,7 +277,27 @@ public class SerializeUtils {
                     RtpParameters.DegradationPreference.valueOf(updateParams.getString("degradationPreference"));
         }
 
+        if (updateParams.hasKey("fecProtection")) {
+            rtpParams.fecProtection = updateParams.isNull("fecProtection")
+                    ? null
+                    : parseFecProtection(updateParams.getMap("fecProtection"));
+        }
+
         return rtpParams;
+    }
+
+    private static RtpParameters.FecProtection parseFecProtection(ReadableMap map) {
+        RtpParameters.FecProtectionMode mode =
+                RtpParameters.FecProtectionMode.valueOf(map.getString("mode").toUpperCase(Locale.ROOT));
+        double protectionFactor = map.hasKey("protectionFactor") ? map.getDouble("protectionFactor") : 0.0;
+        RtpParameters.FecProtection fecProtection = new RtpParameters.FecProtection(mode, protectionFactor);
+        if (map.hasKey("keyFrameProtectionFactor") && !map.isNull("keyFrameProtectionFactor")) {
+            fecProtection.keyFrameProtectionFactor = map.getDouble("keyFrameProtectionFactor");
+        }
+        if (map.hasKey("maxFecFrames") && !map.isNull("maxFecFrames")) {
+            fecProtection.maxFecFrames = map.getInt("maxFecFrames");
+        }
+        return fecProtection;
     }
 
     public static MediaStreamTrack.MediaType parseMediaType(String type) {

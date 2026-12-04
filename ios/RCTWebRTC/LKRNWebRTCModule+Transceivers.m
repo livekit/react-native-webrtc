@@ -266,6 +266,18 @@ RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(transceiverSetCodecPreferences
         params.degradationPreference = [options objectForKey:@"degradationPreference"];
     }
 
+    // Always sent by JS; null clears a previously set policy.
+    id fecProtection = options[@"fecProtection"];
+    if (fecProtection == [NSNull null]) {
+        params.fecProtection = nil;
+    } else if ([fecProtection isKindOfClass:[NSDictionary class]]) {
+        LKRTCRtpFecProtection *parsed = [LKRNSerializeUtils fecProtectionFromJSON:fecProtection];
+        if (parsed == nil) {
+            return nil;
+        }
+        params.fecProtection = parsed;
+    }
+
     return params;
 }
 

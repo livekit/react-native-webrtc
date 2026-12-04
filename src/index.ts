@@ -41,7 +41,11 @@ import RTCPIPView, { startIOSPIP, stopIOSPIP } from './RTCPIPView';
 import RTCPeerConnection from './RTCPeerConnection';
 import RTCRtpEncodingParameters, { type RTCRtpEncodingParametersInit } from './RTCRtpEncodingParameters';
 import RTCRtpReceiver from './RTCRtpReceiver';
-import RTCRtpSendParameters, { type RTCRtpSendParametersInit } from './RTCRtpSendParameters';
+import RTCRtpSendParameters, {
+    type RTCFecProtectionMode,
+    type RTCRtpFecProtection,
+    type RTCRtpSendParametersInit,
+} from './RTCRtpSendParameters';
 import RTCRtpSender from './RTCRtpSender';
 import RTCRtpTransceiver from './RTCRtpTransceiver';
 import RTCSessionDescription from './RTCSessionDescription';
@@ -88,6 +92,8 @@ export {
     type MediaTrackSettings,
     type RTCRtpEncodingParametersInit,
     type RTCRtpSendParametersInit,
+    type RTCRtpFecProtection,
+    type RTCFecProtectionMode,
     type RTCVideoViewProps,
     type RTCIOSPIPOptions,
     mediaDevices,
